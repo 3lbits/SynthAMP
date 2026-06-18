@@ -67,6 +67,26 @@ verken logger eller persister rådata.
 
 Etter trening velger du profilen i UI og genererer syntetisk data i samme mønster.
 
+## Sikkerhet og sensitiv data
+
+Koden i dette repoet er fri for kraft- og personsensitiv data, og skal forbli det.
+
+- **`/data` committes aldri.** All input/output som kan være sensitiv lever der: importert
+  NEMO-modell (`/data/nemo`), trente profiler (`/data/profiles`) og bakgrunnsjobber
+  (`/data/jobs`). Katalogen er gitignorert og montert som et Docker-volum — den hører ikke
+  hjemme i versjonskontroll.
+- **Output kan være sensitivt selv om det er syntetisk.** Laster du inn en ekte NEMO-modell med
+  korrekte merkeytelser, blir generert data kraftsensitivt. Trener du en profil på et for smalt
+  utvalg, kan den bli person-gjenkjennbar (overfitting). Klassifiser alltid resultatet ut fra hva
+  du matet inn.
+- **Rådata forlater aldri maskinen.** Trening beholder kun et statistisk fingeravtrykk; rådata
+  verken logges eller persisteres.
+- **Ingen hemmeligheter i repoet.** Tokens, nøkler og connection strings hører hjemme i miljøet
+  (env-variabler / hemmelighetsstore), ikke i koden.
+
+Før du pusher: sjekk at ingen `*.csv`, `*.parquet`, NEMO-RDF eller `Profile`-JSON er staged
+(`git status`).
+
 ## API-endepunkter
 
 | Metode | Sti | Formål |
