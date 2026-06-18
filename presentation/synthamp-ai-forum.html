@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SynthAMP — A.I Forum</title>
+<style>
+  :root {
+    --bg: #11161d;
+    --bg2: #161d26;
+    --panel: #1d2530;
+    --panel2: #232c38;
+    --border: #2a3441;
+    --text: #e7edf4;
+    --muted: #8a99ab;
+    --teal: #5fd2c7;
+    --amber: #f0a155;
+    --purple: #a896f0;
+    --red: #ef6360;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .deck { height: 100vh; width: 100vw; position: relative; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6vh 9vw;
+    opacity: 0;
+    transition: opacity .35s ease;
+  }
+  .slide.active { display: flex; opacity: 1; }
+
+  .kicker {
+    color: var(--teal);
+    font-size: clamp(13px, 1.4vw, 18px);
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-size: clamp(34px, 6vw, 78px);
+    line-height: 1.04;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: clamp(28px, 4.4vw, 54px);
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 28px;
+  }
+  .lead {
+    font-size: clamp(17px, 2vw, 26px);
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 60ch;
+  }
+  .accent { color: var(--teal); }
+  .accent-a { color: var(--amber); }
+  .accent-p { color: var(--purple); }
+
+  ul.points { list-style: none; max-width: 64ch; }
+  ul.points li {
+    font-size: clamp(16px, 1.9vw, 24px);
+    line-height: 1.45;
+    padding: 10px 0 10px 34px;
+    position: relative;
+    color: var(--text);
+  }
+  ul.points li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 20px;
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    background: var(--teal);
+  }
+  ul.points li.amber::before { background: var(--amber); }
+  ul.points li.red::before { background: var(--red); }
+  ul.points li small { display: block; color: var(--muted); font-size: .72em; margin-top: 4px; }
+
+  .grid {
+    display: grid;
+    gap: 18px;
+    margin-top: 8px;
+  }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 22px;
+  }
+  .card .icon { font-size: 26px; margin-bottom: 10px; }
+  .card h3 {
+    font-size: clamp(16px, 1.7vw, 21px);
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .card p { color: var(--muted); font-size: clamp(13px, 1.3vw, 16px); line-height: 1.45; }
+  .card.teal { border-top: 3px solid var(--teal); }
+  .card.amber { border-top: 3px solid var(--amber); }
+  .card.purple { border-top: 3px solid var(--purple); }
+  .card.red { border-top: 3px solid var(--red); }
+
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 14px; }
+  .metric {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .metric .num {
+    font-size: clamp(32px, 5vw, 60px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .metric .num.teal { color: var(--teal); }
+  .metric .num.amber { color: var(--amber); }
+  .metric .num.purple { color: var(--purple); }
+  .metric .cap { color: var(--muted); font-size: clamp(13px, 1.3vw, 17px); margin-top: 12px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: clamp(13px, 1.3vw, 16px);
+    color: var(--muted);
+    margin-top: 30px;
+  }
+  .badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; }
+
+  .quote {
+    border-left: 4px solid var(--teal);
+    padding-left: 22px;
+    font-size: clamp(18px, 2.2vw, 30px);
+    line-height: 1.35;
+    font-weight: 600;
+    max-width: 56ch;
+  }
+
+  .big-no {
+    font-size: clamp(22px, 3vw, 40px);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .big-no .strike { color: var(--red); text-decoration: line-through; text-decoration-thickness: 3px; }
+
+  .codeish {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: .82em;
+    color: var(--teal);
+  }
+
+  /* chrome */
+  .progress {
+    position: fixed; top: 0; left: 0; height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--amber));
+    transition: width .35s ease; z-index: 50;
+  }
+  .chrome {
+    position: fixed; bottom: 22px; right: 28px;
+    display: flex; align-items: center; gap: 16px;
+    color: var(--muted); font-size: 13px; z-index: 50;
+  }
+  .dots { display: flex; gap: 7px; }
+  .dots button {
+    width: 9px; height: 9px; border-radius: 50%;
+    border: none; background: var(--border); cursor: pointer; padding: 0;
+  }
+  .dots button.on { background: var(--teal); transform: scale(1.25); }
+  .pagenum { font-variant-numeric: tabular-nums; }
+  .brand {
+    position: fixed; bottom: 22px; left: 28px;
+    font-size: 13px; color: var(--muted); letter-spacing: .04em; z-index: 50;
+  }
+  .brand b { color: var(--text); }
+  .hint { position: fixed; top: 18px; right: 28px; color: var(--muted); font-size: 12px; opacity: .6; z-index: 50; }
+
+  .logo-mark {
+    display: inline-flex; align-items: baseline; gap: 2px;
+    font-weight: 800; letter-spacing: -0.03em;
+  }
+
+  @media (max-width: 760px) {
+    .grid.cols-3, .grid.cols-4, .grid.cols-2 { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    body { overflow: visible; }
+    .slide { display: flex !important; opacity: 1 !important; position: relative; page-break-after: always; height: 100vh; }
+    .chrome, .brand, .hint, .progress { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="hint">← → for å navigere</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. TITLE -->
+  <section class="slide active">
+    <div class="kicker">A.I Forum</div>
+    <h1>Synth<span class="accent">AMP</span></h1>
+    <p class="lead" style="margin-top:22px">
+      Syntetisk AMS-data for nettselskaper. <span style="color:var(--text)">Realistisk måledata du kan
+      bruke uten å eksponere virkelige kunder eller nett.</span>
+    </p>
+    <div class="badge"><span class="dot"></span> Kjører 100 % lokalt. Ingen sky, ingen LLM.</div>
+  </section>
+
+  <!-- 2. WHY / ORIGIN -->
+  <section class="slide">
+    <div class="kicker">Bakgrunn</div>
+    <h2>Hvorfor lagde vi dette?</h2>
+    <div class="split">
+      <div>
+        <div class="quote">«Vi trenger realistisk måledata for å bygge og teste, men de ekte dataene kan vi ikke bruke.»</div>
+        <p class="lead" style="margin-top:24px; font-size:clamp(15px,1.6vw,20px)">
+          SynthAMP er bygget i forkant av det kommende <span class="accent">NEMO-hackathonet</span>,
+          der oppgaven krever AMS-data koblet til nettmodellen. Ekte kundeforbruk kan vi ikke dele
+          fritt, så vi trenger realistisk syntetisk data å bygge på.
+        </p>
+      </div>
+      <div class="grid cols-1" style="gap:14px">
+        <div class="card teal">
+          <h3>Dev, test &amp; demo</h3>
+          <p>Et tomt testmiljø er lite verdt. Du trenger data som ser ekte ut, i riktig mengde.</p>
+        </div>
+        <div class="card amber">
+          <h3>Deling med leverandører</h3>
+          <p>Skal en tredjepart bygge noe for deg, kan de sjelden få røre produksjonsdata.</p>
+        </div>
+        <div class="card purple">
+          <h3>Trening &amp; eksperimentering</h3>
+          <p>Modeller, prognoser og analyser trenger mye data å øve på.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2b. THE CASE -->
+  <section class="slide">
+    <div class="kicker">Caset på NEMO-hackathonet</div>
+    <h2>5-års effektprognose <span class="accent">per stasjon</span></h2>
+    <div class="split">
+      <div>
+        <p class="lead" style="font-size:clamp(15px,1.7vw,21px); margin-bottom:18px">
+          Lag en prognose for maks effekt (MW) per stasjon i et NUK-område de neste fem årene, ved å
+          sy sammen tre kilder som i dag lever i hver sine systemer:
+        </p>
+        <ul class="points" style="font-size:clamp(15px,1.6vw,20px)">
+          <li>Dagens forbruk fra <span class="accent">AMS</span></li>
+          <li class="amber">Tilknytningssaker over 1 MW (med sannsynlighet for realisering)</li>
+          <li class="amber">Plannetts forventede vekst for alminnelig forbruk</li>
+        </ul>
+      </div>
+      <div class="card teal" style="align-self:center">
+        <h3>Hypotesen</h3>
+        <p style="font-size:clamp(14px,1.4vw,18px)">
+          At <strong style="color:var(--text)">NEMO som felles referansemodell</strong> gjør det mulig
+          å koble data fra helt ulike systemer (kundedata, kundesakshåndtering og overordnet
+          planlegging) til ett samlet bilde av hva nettet kommer til å se av belastning.
+        </p>
+        <p style="font-size:clamp(13px,1.3vw,16px); margin-top:12px; color:var(--muted)">
+          Koblingen stasjon ↔ målepunkt ligger i NEMO som RDF. SynthAMP leverer nettopp den
+          NEMO-koblede AMS-dataen, trygt og syntetisk, som en slik prognose kan bygges og testes på.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. THE GENERAL NEED -->
+  <section class="slide">
+    <div class="kicker">Det generelle behovet</div>
+    <h2>Ekte AMS-data er <span class="accent-a">dobbelt sensitivt</span></h2>
+    <div class="grid cols-2">
+      <div class="card red">
+        <div class="icon">🔒</div>
+        <h3>Personsensitivt</h3>
+        <p>Forbruk time for time viser når folk er hjemme, når de sover og når de er bortreist.
+        Det er personopplysninger underlagt GDPR.</p>
+      </div>
+      <div class="card amber">
+        <div class="icon">⚡</div>
+        <h3>Kraftsensitivt</h3>
+        <p>Netttopologi, stasjoner og kapasiteter er kritisk infrastruktur, beskyttet under
+        beredskapsforskriften.</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:26px">
+      Da sitter du med data du <span style="color:var(--text)">ikke kan kopiere fritt, dele med
+      leverandører eller legge i et åpent testmiljø.</span> Det er her syntetisk data hjelper.
+    </p>
+  </section>
+
+  <!-- 4. 100% LOCAL, NO LLM -->
+  <section class="slide">
+    <div class="kicker">Lokalt og åpent</div>
+    <h2>100 % lokalt. Ingen LLM.</h2>
+    <div class="split">
+      <div>
+        <div class="big-no" style="margin-bottom:26px">
+          <span class="strike">Sky</span>&nbsp;
+          <span class="strike">API-kall</span>&nbsp;
+          <span class="strike">LLM</span><br>
+          <span class="strike">Rådata på avveie</span>
+        </div>
+        <p class="lead" style="font-size:clamp(15px,1.7vw,21px)">
+          SynthAMP regner ut data med <span class="accent">statistikk og kjente formler</span>.
+          Det er ingen black-box-modell, og alt kjører på din egen maskin.
+        </p>
+      </div>
+      <ul class="points">
+        <li>Rådata forlater aldri maskinen. Det blir verken logget eller lagret.
+          <small>Trening leser CSV-ene dine lokalt og beholder bare et statistisk fingeravtrykk</small></li>
+        <li>Samme <span class="codeish">seed</span> gir samme datasett hver gang</li>
+        <li class="amber">Du kan lese koden som lager hvert tall</li>
+        <li class="amber">Verdt å nevne på et AI-forum nettopp fordi det ikke er en LLM</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. FUNCTIONALITY -->
+  <section class="slide">
+    <div class="kicker">Funksjonalitet</div>
+    <h2>Hva kan den gjøre?</h2>
+    <div class="grid cols-3">
+      <div class="card teal">
+        <div class="icon">📈</div>
+        <h3>Profiler</h3>
+        <p>Innebygde norske nøkkelgrupper (husholdning, varmepumpe, hytte, næring, plusshus), eller tren din egen fra CSV.</p>
+      </div>
+      <div class="card teal">
+        <div class="icon">🗺️</div>
+        <h3>Regioner</h3>
+        <p>Miks flere profiler med vekter og en andel plusskunder, og bygg en realistisk kundesammensetning.</p>
+      </div>
+      <div class="card teal">
+        <div class="icon">🏭</div>
+        <h3>Stasjoner (NEMO)</h3>
+        <p>Importer nettmodell, generer målepunkter per stasjon, og styr last mot MW-grenser per stasjon.</p>
+      </div>
+      <div class="card amber">
+        <div class="icon">⚠️</div>
+        <h3>Hendelser</h3>
+        <p>Strømbrudd, over- og underspenning og faseubalanse. Realistiske avvik, ikke bare jevne kurver.</p>
+      </div>
+      <div class="card amber">
+        <div class="icon">🔌</div>
+        <h3>Energi + spenning</h3>
+        <p>A+/A-/R+/R- og L1/L2/L3 med min/avg/max. Output som CSV, JSON eller Parquet, i langt format eller Elhub AMS.</p>
+      </div>
+      <div class="card purple">
+        <div class="icon">✅</div>
+        <h3>Validering</h3>
+        <p>Sammenlign syntetisk mot referanse (KS-test + døgnprofil-korrelasjon), og mål hvor godt det treffer.</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:20px; font-size:clamp(14px,1.4vw,18px)">
+      Tilgjengelig via <span class="accent">web-UI</span>, <span class="accent">REST-API</span> og <span class="accent">CLI</span>. Bakgrunnsjobber tar de største kjøringene.
+    </p>
+  </section>
+
+  <!-- 6. PERFORMANCE -->
+  <section class="slide">
+    <div class="kicker">Ytelse</div>
+    <h2>Raskt nok til en vanlig laptop</h2>
+    <div class="metrics">
+      <div class="metric">
+        <div class="num teal">1,3M</div>
+        <div class="cap">rader generert på<br><strong>~4 sekunder</strong></div>
+      </div>
+      <div class="metric">
+        <div class="num amber">~170<span style="font-size:.45em"> MB</span></div>
+        <div class="cap">minnebruk for den samme<br>kjøringen</div>
+      </div>
+      <div class="metric">
+        <div class="num purple">8×</div>
+        <div class="cap">parallelle workers i<br>bakgrunnsjobber</div>
+      </div>
+    </div>
+    <ul class="points" style="margin-top:30px">
+      <li>Eksempel: <strong>40 stasjoner × 100 målepunkter × 1 uke</strong> med timeoppløsning</li>
+      <li class="amber">Store datasett skrives som komprimerte <span class="codeish">Parquet</span>-filer, batchet for å holde minnebruken nede</li>
+      <li class="amber">Går fra et lite forhåndsvisnings-utdrag til datasett på mange millioner rader</li>
+    </ul>
+  </section>
+
+  <!-- 7. SENSITIVITY -->
+  <section class="slide">
+    <div class="kicker">Bruk hodet</div>
+    <h2>«Fake data» kan fortsatt bli sensitivt</h2>
+    <p class="lead" style="margin-bottom:24px">
+      Det er trygt å bruke, men du må bruke hodet. Et datasett blir ikke automatisk anonymt av at
+      det er syntetisk. Det avhenger av hva du matet inn. To fallgruver:
+    </p>
+    <div class="grid cols-2">
+      <div class="card amber">
+        <div class="icon">⚡</div>
+        <h3>NEMO med korrekte merkeytelser → kraftsensitivt</h3>
+        <p>Laster du inn den ekte nettmodellen og fyller inn riktige kapasiteter og MW-grenser,
+        gjenskaper outputen faktisk nettkapasitet. Da er resultatet kraftsensitivt, og må behandles som det.</p>
+      </div>
+      <div class="card red">
+        <div class="icon">👤</div>
+        <h3>For smalt treningsutvalg → «overfitting»</h3>
+        <p>Trener du en profil på for få eller for like kunder, lærer den ett mønster så godt at
+        generert data blir nesten 1:1 med en virkelig person. Da kan personen gjenkjennes, og dataene er personsensitive.</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:24px; font-size:clamp(15px,1.6vw,20px)">
+      <span class="accent">Tommelfingerregel:</span> tren på brede utvalg, og klassifiser resultatet ut fra hva du matet inn.
+    </p>
+  </section>
+
+  <!-- 7b. RELATED WORK -->
+  <section class="slide">
+    <div class="kicker">Beslektet arbeid</div>
+    <h2>Vi er ikke alene: <span class="accent">OpenSynth</span></h2>
+    <p class="lead" style="margin-bottom:22px">
+      Syntetisk energidata er en bredt anerkjent retning. <span style="color:var(--text)">OpenSynth</span>,
+      et åpent prosjekt under Linux Foundation Energy (startet 2024 av Centre for Net Zero), løser samme
+      grunnproblem: smartmålerdata er låst av personvern, så de lager syntetiske datasett som en åpen ressurs.
+    </p>
+    <div class="grid cols-2">
+      <div class="card purple">
+        <h3>OpenSynth</h3>
+        <p>Generativ AI (modellen «Faraday») og et delt, åpent datafellesskap. Internasjonalt, med partnere som
+        Alliander, RTE, Hydro-Québec og TU Delft, og datasett som RTE7000 (Frankrikes transmisjonsnett).</p>
+      </div>
+      <div class="card teal">
+        <h3>SynthAMP</h3>
+        <p>Deterministisk statistikk uten ML/LLM, kjører 100 % lokalt på din maskin, og er tilpasset
+        norsk AMS + NEMO-nettmodell. Du deler ingenting, og dataen lages der du trenger den.</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:22px; font-size:clamp(15px,1.6vw,20px)">
+      Samme problem, ulik tilnærming. <span class="accent">lfenergy.org/projects/opensynth</span>
+    </p>
+  </section>
+
+  <!-- 8. CLOSING -->
+  <section class="slide">
+    <div class="kicker">Oppsummert</div>
+    <h2>Realistisk data, <span class="accent">trygt på egen maskin</span></h2>
+    <ul class="points" style="font-size:clamp(17px,2vw,26px)">
+      <li>Laget for et reelt behov: realistisk AMS-data uten å eksponere kunder eller nett</li>
+      <li>100 % lokalt. Ingen LLM, ingen sky</li>
+      <li class="amber">Profiler, regioner, nettmodell, hendelser og validering, via UI, API og CLI</li>
+      <li class="amber">Raskt nok til en laptop, og skalerer til millioner av rader</li>
+      <li class="red">Trygt å bruke, men bruk hodet, også når du lager «fake data»</li>
+    </ul>
+  </section>
+
+  <!-- 9. CLOSING / THE GHOST -->
+  <section class="slide">
+    <div class="kicker">Til slutt</div>
+    <h2>Data har alltid vært <span class="accent-a">spøkelset</span></h2>
+    <p class="lead" style="margin-bottom:18px">
+      Tilgang til data har vært den stille blokkereren for prototyping, på A.I Forum og ellers.
+      Gode ideer stopper sjelden på mangel på modeller eller folk, men på at man ikke kommer
+      til dataen: tilganger, avtaler, anonymisering, ventetid.
+    </p>
+    <p class="lead" style="font-size:clamp(16px,1.9vw,24px)">
+      <span style="color:var(--text)">SynthAMP fjerner den barrieren.</span> Lag realistisk data der du
+      står, og test nye caser og ideer smidig, uten å vente på at dataen skal bli tilgjengelig.
+    </p>
+    <div class="badge" style="margin-top:34px">
+      <span class="logo-mark">Synth<span class="accent">AMP</span></span> &nbsp;·&nbsp; Takk! &nbsp;·&nbsp; Spørsmål?
+    </div>
+  </section>
+
+</div>
+
+<div class="brand"><b>SynthAMP</b> &nbsp;·&nbsp; A.I Forum</div>
+<div class="chrome">
+  <div class="dots" id="dots"></div>
+  <div class="pagenum"><span id="cur">1</span> / <span id="total">8</span></div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const progress = document.getElementById('progress');
+  const curEl = document.getElementById('cur');
+  document.getElementById('total').textContent = slides.length;
+  let i = 0;
+
+  slides.forEach((_, n) => {
+    const b = document.createElement('button');
+    b.addEventListener('click', () => go(n));
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    curEl.textContent = i + 1;
+  }
+  function next() { go(i + 1); }
+  function prev() { go(i - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+  });
+
+  // click right/left half of screen to navigate (ignores clicks on the dots)
+  document.getElementById('deck').addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    (e.clientX > window.innerWidth / 2) ? next() : prev();
+  });
+
+  go(0);
+</script>
+</body>
+</html>

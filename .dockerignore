@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/__pycache__
+*.pyc
+.git
+.gitignore
+.venv
+venv
+.DS_Store
+out/
+data/
+*.parquet
+*.csv
+README.md.bak

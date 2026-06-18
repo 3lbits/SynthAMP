@@ -1,0 +1,13 @@
+services:
+  synthamp:
+    build: .
+    image: synthamp:latest
+    container_name: synthamp
+    ports:
+      - "8000:8000"
+    volumes:
+      - synthamp-data:/data
+    restart: unless-stopped
+
+volumes:
+  synthamp-data:

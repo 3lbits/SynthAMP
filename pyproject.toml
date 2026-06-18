@@ -1,0 +1,25 @@
+[project]
+name = "synthamp"
+version = "0.1.0"
+description = "Synthetic AMS energy + voltage data generator (FOL-grunnlag)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "pyarrow>=16",
+    "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+synthamp = "synthamp.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["synthamp", "synthamp.generator", "synthamp.profiles", "synthamp.training", "synthamp.validation", "synthamp.nemo", "synthamp.jobs", "synthamp.output"]
